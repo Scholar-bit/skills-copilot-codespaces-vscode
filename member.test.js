@@ -94,4 +94,24 @@ describe("batchCreateMembers", () => {
     assert.equal(result.created.length, 0);
     assert.equal(result.errors.length, 0);
   });
+
+  test("re-throws non-MemberError from skillsMember", () => {
+    // Use a getter for email that passes validation (first 2 accesses)
+    // but throws a plain TypeError on the 3rd access inside skillsMember,
+    // which is not a MemberError and should be re-thrown by batchCreateMembers.
+    let emailAccess = 0;
+    const item = {
+      name: "Valid Name",
+      get email() {
+        emailAccess++;
+        if (emailAccess <= 2) return "test@example.com";
+        throw new TypeError("poisoned email access");
+      },
+    };
+
+    assert.throws(
+      () => batchCreateMembers([item]),
+      (err) => err instanceof TypeError && err.message === "poisoned email access"
+    );
+  });
 });

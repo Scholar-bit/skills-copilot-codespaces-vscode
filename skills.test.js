@@ -42,10 +42,21 @@ describe("calculateNumbers", () => {
     );
   });
 
-  test("throws CalculationError on overflow", () => {
+  test("throws CalculationError on sum overflow", () => {
     assert.throws(
       () => calculateNumbers([Number.MAX_VALUE, Number.MAX_VALUE]),
       (err) => err instanceof CalculationError && err.message.includes("Overflow")
+    );
+  });
+
+  test("throws CalculationError on product overflow", () => {
+    assert.throws(
+      () => calculateNumbers([Number.MAX_VALUE, 2]),
+      (err) => {
+        assert(err instanceof CalculationError);
+        assert(err.message.includes("product"));
+        return true;
+      }
     );
   });
 });
@@ -61,5 +72,16 @@ describe("safeCalculateNumbers", () => {
     const result = safeCalculateNumbers("bad");
     assert.equal(result.success, false);
     assert(result.error instanceof CalculationError);
+  });
+
+  test("re-throws non-CalculationError", () => {
+    // Create an array-like with a poisoned reduce to trigger a plain TypeError
+    // inside calculateNumbers after the Array.isArray check passes
+    const arr = [1, 2];
+    arr.reduce = () => { throw new TypeError("unexpected"); };
+    assert.throws(
+      () => safeCalculateNumbers(arr),
+      (err) => err instanceof TypeError && err.message === "unexpected"
+    );
   });
 });
