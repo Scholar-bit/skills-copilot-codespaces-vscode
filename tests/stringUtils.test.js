@@ -28,6 +28,9 @@ describe("stringUtils", () => {
     it("converts space-separated to camelCase", () => {
       expect(camelCase("hello world")).toBe("helloWorld");
     });
+    it("lowercases leading uppercase after conversion", () => {
+      expect(camelCase("Hello World")).toBe("helloWorld");
+    });
     it("returns empty string for non-string input", () => {
       expect(camelCase(null)).toBe("");
     });
@@ -40,11 +43,17 @@ describe("stringUtils", () => {
     it("converts space-separated to snake_case", () => {
       expect(snakeCase("hello world")).toBe("hello_world");
     });
+    it("returns empty string for non-string input", () => {
+      expect(snakeCase(42)).toBe("");
+    });
   });
 
   describe("kebabCase", () => {
     it("converts camelCase to kebab-case", () => {
       expect(kebabCase("helloWorld")).toBe("hello-world");
+    });
+    it("returns empty string for non-string input", () => {
+      expect(kebabCase(42)).toBe("");
     });
   });
 
@@ -55,11 +64,20 @@ describe("stringUtils", () => {
     it("does not truncate short strings", () => {
       expect(truncate("hi", 10)).toBe("hi");
     });
+    it("uses custom suffix", () => {
+      expect(truncate("hello world foo bar", 10, "…")).toBe("hello wor…");
+    });
+    it("returns empty string for non-string input", () => {
+      expect(truncate(123, 10)).toBe("");
+    });
   });
 
   describe("slugify", () => {
     it("creates a URL-friendly slug", () => {
       expect(slugify("Hello World!")).toBe("hello-world");
+    });
+    it("returns empty string for non-string input", () => {
+      expect(slugify(123)).toBe("");
     });
   });
 
@@ -70,11 +88,20 @@ describe("stringUtils", () => {
     it("returns 0 for empty string", () => {
       expect(wordCount("")).toBe(0);
     });
+    it("returns 0 for non-string input", () => {
+      expect(wordCount(42)).toBe(0);
+    });
+    it("returns 0 for whitespace-only string", () => {
+      expect(wordCount("   ")).toBe(0);
+    });
   });
 
   describe("reverse", () => {
     it("reverses a string", () => {
       expect(reverse("hello")).toBe("olleh");
+    });
+    it("returns empty string for non-string input", () => {
+      expect(reverse(42)).toBe("");
     });
   });
 
@@ -82,8 +109,14 @@ describe("stringUtils", () => {
     it("detects palindromes", () => {
       expect(isPalindrome("racecar")).toBe(true);
     });
+    it("ignores case and punctuation", () => {
+      expect(isPalindrome("A man, a plan, a canal: Panama")).toBe(true);
+    });
     it("detects non-palindromes", () => {
       expect(isPalindrome("hello")).toBe(false);
+    });
+    it("returns false for non-string input", () => {
+      expect(isPalindrome(121)).toBe(false);
     });
   });
 
@@ -93,6 +126,10 @@ describe("stringUtils", () => {
     });
     it("returns 0 for empty substring", () => {
       expect(countOccurrences("hello", "")).toBe(0);
+    });
+    it("returns 0 for non-string input", () => {
+      expect(countOccurrences(123, "1")).toBe(0);
+      expect(countOccurrences("hello", 123)).toBe(0);
     });
   });
 });
