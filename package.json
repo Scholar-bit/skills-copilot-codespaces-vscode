@@ -1,0 +1,13 @@
+{
+  "name": "skills-copilot-codespaces-vscode",
+  "version": "1.0.0",
+  "description": "GitHub Copilot skills exercise with proper error handling",
+  "main": "comments.js",
+  "scripts": {
+    "start": "node comments.js",
+    "test": "node --test",
+    "lint": "echo 'No linter configured'"
+  },
+  "keywords": ["copilot", "skills", "error-handling"],
+  "license": "MIT"
+}

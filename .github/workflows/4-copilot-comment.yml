@@ -1,9 +1,9 @@
 name: Step 4, Add Copilot suggestion from comment
 
 # This step triggers after push to main#comments.js.
-# This step updates from step 3 to step 4.
+# This step updates from step 4 to step X (finish).
 
-# This will run every time we main#comments.js.
+# This will run every time we push to main#comments.js.
 # Reference: https://docs.github.com/en/actions/learn-github-actions/events-that-trigger-workflows
 on:
   workflow_dispatch:
@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   # The purpose of this job is to output the current step number
-  # (retreived from the step file). This output variable can
+  # (retrieved from the step file). This output variable can
   # then be referenced in other jobs and used in conditional
   # expressions.
   get_current_step:
@@ -31,7 +31,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - id: get_step
-        run: echo "current_step=$(cat ./.github/steps/-step.txt)" >> $GITHUB_OUTPUT
+        run: |
+          STEP_FILE="./.github/steps/-step.txt"
+          if [ ! -f "$STEP_FILE" ]; then
+            echo "::error::Step file not found: $STEP_FILE"
+            exit 1
+          fi
+          STEP_VALUE=$(cat "$STEP_FILE")
+          if [ -z "$STEP_VALUE" ]; then
+            echo "::error::Step file is empty: $STEP_FILE"
+            exit 1
+          fi
+          echo "current_step=$STEP_VALUE" >> $GITHUB_OUTPUT
     outputs:
       current_step: ${{ steps.get_step.outputs.current_step }}
 
@@ -43,7 +54,7 @@ jobs:
     # 1. This repository isn't the template repository.
     # Reference: https://docs.github.com/en/actions/learn-github-actions/contexts
     # Reference: https://docs.github.com/en/actions/learn-github-actions/expressions
-    if: ${{ !github.event.repository.is_template && needs.get_current_step.outputs.current_step == 4}}
+    if: ${{ !github.event.repository.is_template && needs.get_current_step.outputs.current_step == 4 }}
 
     # We'll run Ubuntu for performance instead of Mac or Windows.
     runs-on: ubuntu-latest
@@ -55,14 +66,21 @@ jobs:
         with:
           fetch-depth: 0 # Let's get all the branches.
 
+      - name: Validate comments.js exists
+        run: |
+          if [ ! -f "comments.js" ]; then
+            echo "::error::Expected file not found: comments.js"
+            exit 1
+          fi
+
       # Verify the learner added the file contents.
-      - name: Check workflow contents, jobs
+      - name: Check comments.js for web server code
         uses: skills/action-check-file@v1
         with:
           file: "comments.js"
           search: "Create web server"
 
-      # In README.md, switch step 3 for step X.
+      # In README.md, switch step 4 for step X.
       - name: Update to step X
         uses: skills/action-update-step@v2
         with:
