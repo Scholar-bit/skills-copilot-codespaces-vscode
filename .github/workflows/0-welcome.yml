@@ -23,7 +23,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - id: get_step
-        run: echo "current_step=$(cat ./.github/steps/-step.txt)" >> $GITHUB_OUTPUT
+        run: |
+          STEP_FILE="./.github/steps/-step.txt"
+          if [ ! -f "$STEP_FILE" ]; then
+            echo "::error::Step file not found: $STEP_FILE"
+            exit 1
+          fi
+          STEP_VALUE=$(cat "$STEP_FILE")
+          if [ -z "$STEP_VALUE" ]; then
+            echo "::error::Step file is empty: $STEP_FILE"
+            exit 1
+          fi
+          echo "current_step=$STEP_VALUE" >> $GITHUB_OUTPUT
     outputs:
       current_step: ${{ steps.get_step.outputs.current_step }}
 
@@ -35,7 +46,7 @@ jobs:
     # 1. This repository isn't the template repository.
     # Reference: https://docs.github.com/en/actions/learn-github-actions/contexts
     # Reference: https://docs.github.com/en/actions/learn-github-actions/expressions
-    if: ${{ !github.event.repository.is_template && needs.get_current_step.outputs.current_step == 0}}
+    if: ${{ !github.event.repository.is_template && needs.get_current_step.outputs.current_step == 0 }}
 
     # We'll run Ubuntu for performance instead of Mac or Windows.
     runs-on: ubuntu-latest
